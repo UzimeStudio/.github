@@ -1,0 +1,1 @@
+Fonts: Inter (SIL Open Font License 1.1) and DejaVu Sans Mono (free license). Used only to draw the profile images.

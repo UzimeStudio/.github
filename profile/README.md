@@ -1,19 +1,8 @@
-# Uzime Studio
+<img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/header.svg" width="100%" alt="Uzime Studio: developer tools for working with AI coding agents. Open source, early, and honest about the gaps.">
 
-Developer tools for working with AI coding agents. Small, open-source and early; each project says plainly what it has and has not shown yet.
+<a href="https://github.com/UzimeStudio/uzime-brain"><img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/project-01.svg" width="49%" alt="Uzime Brain: source-backed project memory for Claude Code and Codex. Pre-release."></a>
+<a href="https://github.com/UzimeStudio/tubitak-2209a-kit"><img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/project-02.svg" width="49%" alt="TÜBİTAK 2209-A kit: a Claude Code and Codex working kit for the TÜBİTAK 2209-A application and report, in Turkish."></a>
 
-## Projects
+<img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/pipeline.svg" width="100%" alt="How Brain works: add a project, its notes list their sources, a check says whether the sources changed, then answer from the note or inspect the code first. New work runs through spec, plan, build, review and verify, with approval at each gate.">
 
-### [Uzime Brain](https://github.com/UzimeStudio/uzime-brain)
-
-Source-backed project memory for Claude Code and Codex. Brain keeps short notes about your projects, records which source files each note rests on, and tells you and your agent when those files changed, so a note is never trusted blindly. It also runs new work through a gated process (spec, plan, build, review, verify) that stops for your approval at each gate.
-
-Python 3.12+, MIT, Linux, macOS and Windows. Release 0.1.0 is early software: its benefits are hypotheses until they are measured.
-
-### [TÜBİTAK 2209-A kit](https://github.com/UzimeStudio/tubitak-2209a-kit) (Türkçe)
-
-TÜBİTAK 2209-A başvurusu ve sonuç raporu için Claude Code / Codex çalışma kiti: fikri netleştirmekten kaynak doğrulamaya, öneri metninden biçim denetimine kadar adım adım ilerler. Kendi başvurum için hazırlayıp olduğu gibi paylaştım; TÜBİTAK ile bir bağı yoktur.
-
-## Maintainer
-
-[Abdüllatif Cengiz](https://github.com/AbdullatifCengiz), software engineering student at Fırat University, Elazığ.
+<img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/footer.svg" width="100%" alt="Maintained by Abdüllatif Cengiz, Elazığ. Open source, MIT.">
