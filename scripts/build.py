@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Builds the images of the Uzime Studio organization profile.
+"""Builds the architectural SVG plates of the Uzime Studio organization profile.
 
     python scripts/build.py
 
-Needs fonttools (pip install "fonttools==4.*"). Text is converted to paths so the
-images look the same everywhere GitHub renders them.
+Needs fonttools (pip install "fonttools==4.*"). Text is converted to vector paths
+so every plate renders identically across Linux, macOS, Windows, and mobile in
+both GitHub Light and Dark modes, matching uzime-brain's architectural diagram
+system (assets/architecture-v2.svg).
 """
 import html
 from pathlib import Path
@@ -17,22 +19,31 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "profile" / "assets"
 
 C = {
-    "ink": "#0e162b",
-    "ink2": "#1c2c52",
-    "panel": "#131d38",
-    "panel2": "#18244a",
-    "window": "#0b1226",
-    "line": "#2a3a66",
-    "grid": "#17234a",
-    "text": "#f0ece0",
-    "soft": "#c9d2ea",
-    "muted": "#8593b8",
-    "coral": "#ff5a36",
-    "peri": "#7aa2ff",
-    "yellow": "#f6c448",
-    "green": "#7cd68c",
+    "paper": "#f6f6f5",
+    "paper2": "#efefed",
+    "card": "#ffffff",
+    "slate": "#2d3142",
+    "ink": "#171a24",
+    "muted": "#4f5d75",
+    "soft": "#5a6580",
+    "border": "#d8dbe2",
+    "border_strong": "#b9bfd0",
+    "dots": "#d9dce4",
+    "accent": "#bf4520",
+    "accent_bg": "#fbf1ee",
+    "accent_border": "#e5b2a1",
+    "blue": "#2e5aa8",
+    "blue_bg": "#eff4fc",
+    "blue_border": "#b5c8ea",
+    "green": "#1d7a46",
+    "green_bg": "#edf7f1",
+    "green_border": "#a7d7bc",
+    "amber": "#9a5b13",
+    "amber_bg": "#fdf5e8",
+    "amber_border": "#e8c897",
+    "bar_text": "#f5f5f5",
+    "bar_muted": "#c9d2ea",
 }
-TONES = {"coral": C["coral"], "peri": C["peri"], "green": C["green"]}
 MOTION_OFF = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
 
 
@@ -118,230 +129,358 @@ def doc(w, h, title, body, css=""):
     )
 
 
-def chip(label, x, y, face="mono", size=11, color=None, fill="none", pad=11, h=24, tracking=0.6, stroke=None):
-    color = color or C["soft"]
+def pill(label, x, y, face="mono", size=10.2, color=None, fill=None, border=None, pad=10, h=24, tracking=0.35, dot=None):
+    color = color or C["ink"]
+    fill = fill or C["card"]
+    border = border or C["border"]
+    dot_extra = 12 if dot else 0
     tw = W(label, face, size, tracking)
-    w = tw + pad * 2
-    out = f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{h}" rx="7" fill="{fill}" stroke="{stroke or C["line"]}"/>'
-    out += T(label, face, size, x + pad, y + h / 2 + size * 0.36, color, tracking=tracking)
+    w = tw + pad * 2 + dot_extra
+    rx = h / 2 if dot else 5
+    out = f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{num(h)}" rx="{num(rx)}" fill="{fill}" stroke="{border}"/>'
+    tx = x + pad
+    if dot:
+        out += f'<circle cx="{num(x + pad + 3.5)}" cy="{num(y + h / 2)}" r="3.2" fill="{dot}"/>'
+        tx += 12
+    out += T(label, face, size, tx, y + h / 2 + size * 0.35, color, tracking=tracking)
     return out, w
 
 
-def backdrop(w, h, pid="g"):
+def tag_box(label, x, y, color=None, border=None, fill="none"):
+    color = color or C["soft"]
+    border = border or C["border_strong"]
+    tw = W(label, "monob", 8.6, 0.7)
+    w = tw + 12
+    h = 16
+    out = f'<rect x="{num(x)}" y="{num(y)}" width="{num(w)}" height="{h}" rx="3" fill="{fill}" stroke="{border}" stroke-width="0.9"/>'
+    out += T(label, "monob", 8.6, x + w / 2, y + 11.2, color, anchor="middle", tracking=0.7)
+    return out, w
+
+
+def paper_plate(w, h, pid, top_bar=True, left_label="", right_label=""):
+    b = [
+        f'<defs><pattern id="dots-{pid}" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="1.2" cy="1.2" r="0.95" fill="{C["dots"]}"/></pattern>'
+        f'<clipPath id="clip-{pid}"><rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10"/></clipPath></defs>',
+        f'<g clip-path="url(#clip-{pid})">',
+        f'<rect width="{w}" height="{h}" fill="{C["paper"]}"/>',
+        f'<rect width="{w}" height="{h}" fill="url(#dots-{pid})" opacity="0.72"/>',
+    ]
+    if top_bar:
+        b.append(f'<rect x="0" y="0" width="{w}" height="36" fill="{C["slate"]}"/>')
+        b.append(f'<rect x="24" y="13" width="8" height="10" rx="1.5" fill="{C["accent"]}"/>')
+        b.append(T(left_label, "monob", 9.8, 40, 21.5, C["bar_text"], tracking=1.3))
+        if right_label:
+            b.append(T(right_label, "mono", 9.5, w - 24, 21.5, C["bar_muted"], anchor="end", tracking=1.0))
+    b.append("</g>")
+    b.append(f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="none" stroke="{C["border"]}" stroke-width="1"/>')
+    return b
+
+
+def arrow_h(x1, x2, y, color=None, width=1.4):
+    color = color or C["accent"]
     return (
-        f'<defs><linearGradient id="bg{pid}" x1="0" y1="0" x2="1" y2="1">'
-        f'<stop offset="0" stop-color="{C["ink"]}"/><stop offset="1" stop-color="{C["ink2"]}"/></linearGradient>'
-        f'<radialGradient id="gl{pid}" cx=".84" cy=".4" r=".5">'
-        f'<stop offset="0" stop-color="{C["coral"]}" stop-opacity=".22"/><stop offset="1" stop-color="{C["coral"]}" stop-opacity="0"/></radialGradient>'
-        f'<pattern id="dots{pid}" width="22" height="22" patternUnits="userSpaceOnUse">'
-        f'<circle cx="1" cy="1" r="1" fill="{C["grid"]}"/></pattern></defs>'
-        f'<rect width="{w}" height="{h}" rx="18" fill="url(#bg{pid})"/>'
-        f'<rect width="{w}" height="{h}" rx="18" fill="url(#gl{pid})"/>'
-        f'<rect width="{w}" height="{h}" rx="18" fill="url(#dots{pid})"/>'
-        f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="18" fill="none" stroke="{C["line"]}"/>'
+        f'<line x1="{num(x1)}" y1="{num(y)}" x2="{num(x2 - 5)}" y2="{num(y)}" stroke="{color}" stroke-width="{width}"/>'
+        f'<polygon points="{num(x2 - 7)},{num(y - 3.5)} {num(x2)},{num(y)} {num(x2 - 7)},{num(y + 3.5)}" fill="{color}"/>'
     )
 
 
 def build_header():
-    w, h = 1000, 444
-    b = [backdrop(w, h, "h")]
-    b.append(T("▸", "mono", 12, 48, 56, C["coral"]))
-    b.append(T("github.com/UzimeStudio  ·  local-first open source", "mono", 12, 64, 56, C["muted"], tracking=0.5))
-    b.append(T("Uzime", "display", 90, 44, 152, C["text"], tracking=-3))
-    b.append(T("Studio", "display", 90, 44, 236, C["coral"], tracking=-3))
-    b.append(T("Verifiable project memory, continuity, and review for AI agents.", "text", 17.5, 48, 280, C["soft"]))
-    b.append(T("Deterministic local tools, human approval gates, zero cloud calls.", "text", 17.5, 48, 305, C["soft"]))
+    w, h = 1000, 316
+    b = paper_plate(
+        w, h, "hdr",
+        top_bar=True,
+        left_label="UZIME STUDIO  ·  OPEN-SOURCE AI ENGINEERING TOOLS",
+        right_label="LOCAL-FIRST  ·  DETERMINISTIC  ·  MIT",
+    )
 
-    cx = 48
-    for label in ("CLAUDE CODE", "CODEX", "CURSOR", "OPENCODE", "PI"):
-        part, cw = chip(label, cx, 326, size=10, pad=9, h=22, tracking=0.45, fill=C["panel"], color=C["text"], stroke=C["line"])
-        b.append(part)
-        cx += cw + 6
-    if cx > 596:
-        raise AssertionError(f"header row-1 chips overflow left column: {cx}")
+    # Left column: crisp geometric monogram + single-line Uzime Studio lockup
+    b.append(f'<rect x="36" y="64" width="42" height="42" rx="8" fill="{C["card"]}" stroke="{C["slate"]}" stroke-width="1.4"/>')
+    b.append(f'<rect x="36" y="64" width="42" height="5" rx="2" fill="{C["accent"]}"/>')
+    b.append(T("U", "display", 23, 57, 94, C["ink"], anchor="middle"))
 
-    cx = 48
-    for label in ("PYTHON 3.12+", "ZERO-FLAG CLI & MCP", "PORTABLE VAULT", "MIT"):
-        part, cw = chip(label, cx, 355, size=10, pad=9, h=22, tracking=0.45, fill=C["panel"], color=C["muted"], stroke=C["line"])
-        b.append(part)
-        cx += cw + 6
-    if cx > 596:
-        raise AssertionError(f"header row-2 chips overflow left column: {cx}")
+    uz_w = W("Uzime", "display", 46, -1.2)
+    b.append(T("Uzime", "display", 46, 92, 100, C["ink"], tracking=-1.2))
+    b.append(T("Studio", "display", 46, 92 + uz_w + 11, 100, C["accent"], tracking=-1.2))
 
-    b.append(T("KNOWLEDGE GRAPH", "mono", 10, 612, 46, C["muted"], tracking=2))
-    core = (790, 120)
-    nodes = [
-        (670, 78, 13, C["peri"], "compiled"),
-        (902, 74, 14, C["peri"], "wisdom"),
-        (940, 162, 12, C["yellow"], "review"),
-        (710, 178, 11, C["green"], "source"),
-        (858, 182, 11, C["peri"], "handoff"),
-    ]
-    for nx, ny, _, _, _ in nodes:
-        b.append(f'<line class="flow" x1="{core[0]}" y1="{core[1]}" x2="{nx}" y2="{ny}" stroke="{C["line"]}" stroke-width="2" stroke-dasharray="5 6"/>')
-    b.append(f'<line x1="670" y1="78" x2="902" y2="74" stroke="{C["line"]}" stroke-width="1.5" opacity=".6"/>')
-    b.append(f'<circle class="beat" cx="{core[0]}" cy="{core[1]}" r="38" fill="{C["coral"]}" opacity=".16"/>')
-    b.append(f'<circle cx="{core[0]}" cy="{core[1]}" r="25" fill="{C["coral"]}"/>')
-    b.append(T("repo", "monob", 11, core[0], core[1] + 4, C["ink"], anchor="middle", tracking=0.4))
-    for nx, ny, r, col, label in nodes:
-        b.append(f'<circle cx="{nx}" cy="{ny}" r="{r}" fill="{col}"/>')
-        b.append(T(label, "mono", 9.8, nx, ny + r + 15, C["muted"], anchor="middle", tracking=0.5))
+    b.append(T("Verifiable project memory, cross-client session continuity,", "text", 15.8, 36, 138, C["muted"]))
+    b.append(T("and read-only code review for AI coding agents.", "text", 15.8, 36, 161, C["muted"]))
 
-    wx, wy, ww, wh = 612, 224, 352, 154
-    b.append(f'<rect x="{wx}" y="{wy}" width="{ww}" height="{wh}" rx="12" fill="{C["window"]}" stroke="{C["line"]}"/>')
-    for i in range(3):
-        b.append(f'<circle cx="{wx + 18 + i * 14}" cy="{wy + 17}" r="4" fill="{C["line"]}"/>')
-    b.append(T("brain check  ·  sources.py", "mono", 10, wx + ww / 2, wy + 21, C["muted"], anchor="middle", tracking=0.6))
-    b.append(f'<line x1="{wx}" y1="{wy + 33}" x2="{wx + ww}" y2="{wy + 33}" stroke="{C["line"]}"/>')
+    # Clean elevated 2-row specification card on the left
+    b.append(f'<rect x="36" y="182" width="496" height="78" rx="7" fill="{C["card"]}" stroke="{C["border"]}"/>')
+    b.append(f'<line x1="36" y1="221" x2="532" y2="221" stroke="{C["paper2"]}"/>')
+
+    tb1, tw1 = tag_box("5 CLIENTS", 48, 193.5, color=C["accent"], border=C["accent_border"], fill=C["accent_bg"])
+    b.append(tb1)
+    b.append(T("Claude Code  ·  Codex  ·  Cursor  ·  OpenCode  ·  Pi", "semi", 12.2, 48 + tw1 + 12, 206, C["ink"]))
+
+    tb2, tw2 = tag_box("RUNTIME", 48, 232.5, color=C["blue"], border=C["blue_border"], fill=C["blue_bg"])
+    b.append(tb2)
+    b.append(T("Python 3.12+ · SQLite FTS5 · Read-Only MCP · Git DAG", "mono", 10.5, 48 + tw2 + 12, 245, C["muted"]))
+
+    # Right column: elevated Live Git Verification schematic card
+    cx, cy, cw, ch = 556, 56, 408, 204
+    b.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="8" fill="{C["card"]}" stroke="{C["border"]}"/>')
+    b.append(f'<path d="M{cx + 3} {cy + 1}v{ch - 2}" stroke="{C["accent"]}" stroke-width="3.5"/>')
+
+    b.append(T("LIVE SOURCE VERIFICATION", "monob", 9.4, cx + 18, cy + 23, C["soft"], tracking=1.1))
+    st_pill, st_w = pill(
+        "review_needed", cx + cw - 16 - (W("review_needed", "monob", 9.5, 0.3) + 30), cy + 10,
+        face="monob", size=9.5, color=C["amber"], fill=C["amber_bg"], border=C["amber_border"], pad=9, h=20, tracking=0.3, dot=C["amber"],
+    )
+    b.append(st_pill)
+    b.append(f'<line x1="{cx + 6}" y1="{cy + 36}" x2="{cx + cw - 1}" y2="{cy + 36}" stroke="{C["paper2"]}"/>')
+
+    # Mini 2-node architectural flow inside card
+    n1x, ny, nw, nh = cx + 18, cy + 48, 160, 52
+    b.append(f'<rect x="{n1x}" y="{ny}" width="{nw}" height="{nh}" rx="6" fill="{C["accent_bg"]}" stroke="{C["accent"]}" stroke-width="1.1"/>')
+    b.append(T("Refund Policy.md", "semi", 11.8, n1x + 11, ny + 21, C["accent"]))
+    b.append(T("baseline  8a9c1f4", "mono", 9.8, n1x + 11, ny + 39, C["muted"]))
+
+    n2x = cx + cw - 16 - nw
+    b.append(arrow_h(n1x + nw + 6, n2x - 6, ny + nh / 2, color=C["accent"]))
+    b.append(T("CHECK", "monob", 8.2, (n1x + nw + n2x) / 2, ny + nh / 2 - 6, C["accent"], anchor="middle", tracking=0.8))
+
+    b.append(f'<rect x="{n2x}" y="{ny}" width="{nw}" height="{nh}" rx="6" fill="{C["paper"]}" stroke="{C["slate"]}" stroke-width="1"/>')
+    b.append(T("payments-api", "semi", 11.8, n2x + 11, ny + 21, C["ink"]))
+    b.append(T("HEAD      c41e90b", "mono", 9.8, n2x + 11, ny + 39, C["muted"]))
+
+    # Readout box inside card
+    rx, ry, rw, rh = cx + 18, cy + 112, cw - 34, 78
+    b.append(f'<rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="5" fill="{C["paper"]}" stroke="{C["border"]}"/>')
     rows = [
-        ("state", "review_needed", C["yellow"]),
-        ("affected", "src/billing/refund.py", C["text"]),
-        ("reason", "declared sources changed", C["soft"]),
+        ("changed", "src/billing/refund.py (committed)", C["ink"]),
+        ("policy", "inspect changed code before trusting note", C["accent"]),
+        ("safety", "0 cloud calls · --plan-hash · 1-cmd rollback", C["muted"]),
     ]
-    for i, (k, v, col) in enumerate(rows):
-        yy = wy + 58 + i * 23
-        b.append(T(k, "mono", 11, wx + 20, yy, C["muted"], tracking=0.3))
-        b.append(T(v, "mono", 11, wx + 96, yy, col, tracking=0.25))
-    b.append(f'<circle class="beat" cx="{wx + 20}" cy="{wy + wh - 18}" r="3.5" fill="{C["coral"]}"/>')
-    b.append(T("inspect changed code before trusting note", "mono", 10.5, wx + 32, wy + wh - 14, C["coral"], tracking=0.25))
+    for idx, (k, v, col) in enumerate(rows):
+        yy = ry + 21 + idx * 21
+        b.append(T(k, "mono", 10.0, rx + 12, yy, C["soft"]))
+        b.append(T(v, "mono", 10.2, rx + 76, yy, col))
 
-    b.append(f'<line x1="32" y1="398" x2="{w - 32}" y2="398" stroke="{C["line"]}"/>')
-    b.append(T("active →  uzime-brain v0.2.0  ·  tubitak-2209a-kit", "mono", 11.5, 48, 424, C["muted"], tracking=0.35))
-    b.append(T("800+ deterministic tests  ·  Linux · macOS · Windows", "mono", 11.5, w - 48, 424, C["muted"], anchor="end", tracking=0.35))
-    css = (".flow{animation:flow 2.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-22}}"
-           ".beat{animation:beat 2.2s ease-in-out infinite}@keyframes beat{50%{opacity:.45}}")
-    return doc(w, h, "Uzime Studio: verifiable project memory, continuity, and review for AI coding agents", "".join(b), css)
+    # Bottom metadata strip
+    b.append(f'<rect x="1" y="{h - 38}" width="{w - 2}" height="37" rx="0" fill="{C["paper2"]}"/>')
+    b.append(f'<line x1="1" y1="{h - 38}" x2="{w - 1}" y2="{h - 38}" stroke="{C["border"]}"/>')
+    b.append(T("REPOSITORIES →  uzime-brain (v0.2.0)  ·  tubitak-2209a-kit", "mono", 10.5, 36, h - 15, C["muted"], tracking=0.3))
+    b.append(T("804 AUTOMATED TESTS  ·  LINUX · MACOS · WINDOWS CI", "mono", 10.5, w - 36, h - 15, C["muted"], anchor="end", tracking=0.3))
+    return doc(w, h, "Uzime Studio: local-first developer memory, continuity, and read-only review for AI coding agents", "".join(b))
 
 
 PROJECTS = [
     {
+        "num": "01",
         "title": "Uzime Brain",
         "kind": "DEVELOPER MEMORY & REVIEW",
-        "status": "release 0.2.0",
-        "status_tone": "green",
-        "tone": "coral",
-        "desc": "Source-backed project memory, cross-client savepoints, and read-only review across Claude Code, Codex, Cursor, OpenCode, and Pi.",
-        "stack": ["5 Agents", "CLI & MCP", "Python 3.12+", "MIT"],
+        "status": "v0.2.0 RELEASE",
+        "accent": C["accent"],
+        "status_fg": C["green"],
+        "status_bg": C["green_bg"],
+        "status_bd": C["green_border"],
+        "desc": "Verifiable Markdown project memory, cross-client savepoints, and 2-stage read-only code review across 5 AI coding agents.",
+        "stack": ["5 AI Clients", "Zero-Flag CLI & MCP", "Python 3.12+", "MIT"],
     },
     {
-        "title": "TÜBİTAK 2209-A kit",
-        "kind": "WORKING KIT · TÜRKÇE",
-        "status": "shared as-is",
-        "status_tone": "peri",
-        "tone": "peri",
-        "desc": "A Claude Code and Codex working kit for the TÜBİTAK 2209-A research application and final report: 25 skills and 14 CLI tools.",
-        "stack": ["25 Skills", "14 CLI Tools", "Python", "MIT"],
+        "num": "02",
+        "title": "TÜBİTAK 2209-A Kit",
+        "kind": "RESEARCH WORKING KIT · TR",
+        "status": "SHARED AS-IS",
+        "accent": C["blue"],
+        "status_fg": C["blue"],
+        "status_bg": C["blue_bg"],
+        "status_bd": C["blue_border"],
+        "desc": "Structured Claude Code and Codex working kit in Turkish for TÜBİTAK 2209-A grant proposals and final reports.",
+        "stack": ["25 Skills", "14 CLI Tools", "Python", "Türkçe", "MIT"],
     },
 ]
 
 
-def build_project(i, p):
-    w, h = 490, 238
-    tone = TONES[p["tone"]]
-    stone = TONES[p.get("status_tone", p["tone"])]
-    b = [f'<rect width="{w}" height="{h}" rx="16" fill="{C["ink"]}"/>']
-    b.append(T(f"{i:02d}", "display", 150, w - 22, h + 26, C["panel2"], anchor="end", tracking=-6))
-    b.append(f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="16" fill="none" stroke="{C["line"]}"/>')
-    b.append(f'<rect x="0" y="28" width="3" height="40" rx="1.5" fill="{tone}"/>')
-    b.append(T(f"{i:02d}", "monob", 12, 28, 44, tone, tracking=1))
-    b.append(T(p["kind"], "mono", 10.5, 56, 44, C["muted"], tracking=1.2))
-    status = p["status"].upper()
-    sw = W(status, "mono", 9.8, 1.1) + 32
-    b.append(f'<rect x="{w - 26 - sw:.1f}" y="27" width="{sw:.1f}" height="24" rx="12" fill="none" stroke="{stone}" stroke-opacity=".55"/>')
-    b.append(f'<circle cx="{w - 26 - sw + 13:.1f}" cy="39" r="3.5" fill="{stone}"/>')
-    b.append(T(status, "mono", 9.8, w - 26 - sw + 23, 42.5, stone, tracking=1.1))
-    b.append(T(p["title"], "display", 28, 27, 94, C["text"], tracking=-0.6))
-    for k, line in enumerate(wrap(p["desc"], "text", 14.3, w - 58)[:3]):
-        b.append(T(line, "text", 14.3, 28, 124 + k * 21.5, C["soft"]))
-    cx = 28
-    for s in p["stack"]:
-        if cx + W(s, "mono", 10.3) + 22 > w - 26:
-            raise AssertionError(f"project {p['title']} stack chip {s!r} overflows width")
-        part, cw = chip(s, cx, 192, size=10.3, h=22, pad=9, tracking=0.2, fill=C["panel"])
+def build_project(p):
+    w, h = 492, 224
+    b = [
+        f'<defs><clipPath id="cp-{p["num"]}"><rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10"/></clipPath></defs>',
+        f'<g clip-path="url(#cp-{p["num"]})">',
+        f'<rect width="{w}" height="{h}" fill="{C["card"]}"/>',
+        f'<rect x="0" y="0" width="{w}" height="4" fill="{p["accent"]}"/>',
+        f'<rect x="0" y="{h - 50}" width="{w}" height="50" fill="{C["paper"]}"/>',
+        f'<line x1="0" y1="{h - 50}" x2="{w}" y2="{h - 50}" stroke="{C["border"]}"/>',
+        "</g>",
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="none" stroke="{C["border"]}" stroke-width="1"/>',
+    ]
+
+    tb, tw = tag_box(p["num"], 24, 22, color=p["accent"], border=p["accent"], fill="none")
+    b.append(tb)
+    b.append(T(p["kind"], "monob", 9.6, 24 + tw + 10, 33.5, C["soft"], tracking=1.0))
+
+    st_w = W(p["status"], "monob", 9.2, 0.5) + 30
+    st_svg, _ = pill(
+        p["status"], w - 24 - st_w, 19,
+        face="monob", size=9.2, color=p["status_fg"], fill=p["status_bg"], border=p["status_bd"], pad=9, h=21, tracking=0.5, dot=p["status_fg"],
+    )
+    b.append(st_svg)
+
+    b.append(T(p["title"], "display", 25, 24, 76, C["ink"], tracking=-0.5))
+    b.append(T("→", "monob", 15, w - 24, 74, C["soft"], anchor="end"))
+
+    lines = wrap(p["desc"], "text", 14.2, w - 48)
+    if len(lines) > 3:
+        raise AssertionError(f"project {p['title']} description wraps past 3 lines")
+    for idx, line in enumerate(lines):
+        b.append(T(line, "text", 14.2, 24, 106 + idx * 21.5, C["muted"]))
+
+    cx = 24
+    for chip_label in p["stack"]:
+        part, cw = pill(
+            chip_label, cx, h - 37,
+            face="mono", size=10.0, color=C["ink"], fill=C["card"], border=C["border"], pad=9, h=24, tracking=0.2,
+        )
+        if cx + cw > w - 20:
+            raise AssertionError(f"project {p['title']} stack chip {chip_label!r} overflows card width")
         b.append(part)
         cx += cw + 6
+
     return doc(w, h, f"{p['title']}: {p['desc']}", "".join(b))
 
 
-def arrow(x1, y, x2, color=None):
-    color = color or C["muted"]
-    return (f'<line x1="{num(x1)}" y1="{y}" x2="{num(x2 - 4)}" y2="{y}" stroke="{color}" stroke-width="1.5"/>'
-            f'<path d="M{num(x2 - 8)} {y - 4}L{num(x2)} {y}L{num(x2 - 8)} {y + 4}" fill="none" stroke="{color}" stroke-width="1.5"/>')
-
-
 def build_pipeline():
-    w, h = 1000, 344
-    b = [f'<rect width="{w}" height="{h}" rx="18" fill="{C["ink"]}"/>',
-         f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="18" fill="none" stroke="{C["line"]}"/>']
-    b.append(T("HOW UZIME BRAIN v0.2 WORKS", "mono", 11, 32, 40, C["muted"], tracking=1.8))
-    b.append(T("0 CLOUD CALLS  ·  0 ON-DISK SEARCH CACHE", "mono", 10, w - 32, 40, C["muted"], anchor="end", tracking=1.1))
-    b.append(f'<rect x="0" y="22" width="3" height="26" rx="1.5" fill="{C["coral"]}"/>')
+    w, h = 1000, 286
+    b = paper_plate(
+        w, h, "pipe",
+        top_bar=True,
+        left_label="HOW UZIME BRAIN WORKS  ·  END-TO-END LOCAL ARCHITECTURE",
+        right_label="0 CLOUD CALLS  ·  0 ON-DISK SEARCH CACHE",
+    )
 
-    b.append(T("SOURCE-BACKED MEMORY & RETRIEVAL", "mono", 10, 32, 82, C["coral"], tracking=1.5))
-    x, y = 32, 96
-    steps = ["Add Project", "compiled & wisdom notes", "brain search / MCP", "sources changed?"]
-    for k, label in enumerate(steps):
-        part, cw = chip(label, x, y, size=11, h=34, pad=12, tracking=0.15, fill=C["panel"],
-                        color=C["text"] if k == 3 else C["soft"], stroke=C["coral"] if k == 3 else C["line"])
-        b.append(part)
-        x += cw
-        if k < len(steps) - 1:
-            b.append(arrow(x + 4, y + 17, x + 22))
-            x += 26
-    ox = x + 22
-    b.append(f'<path d="M{num(x + 4)} {y + 17}L{num(ox - 10)} {y + 17}" stroke="{C["muted"]}" stroke-width="1.5" fill="none"/>')
-    b.append(f'<path d="M{num(ox - 10)} {y - 2}V{y + 36}" stroke="{C["muted"]}" stroke-width="1.5" fill="none"/>')
-    part_no, w_no = chip("no  →  answer from note", ox, y - 12, size=10.2, h=26, pad=10, tracking=0.15, color=C["green"], fill=C["panel"], stroke=C["green"])
-    b.append(part_no)
-    part_yes, w_yes = chip("yes →  inspect code first", ox, y + 20, size=10.2, h=26, pad=10, tracking=0.15, color=C["coral"], fill=C["panel"], stroke=C["coral"])
-    b.append(part_yes)
-    if ox + max(w_no, w_yes) > w - 24:
-        raise AssertionError(f"pipeline row 1 overflows width: {ox + max(w_no, w_yes)}")
-
-    b.append(T("ADAPTIVE DELIVERY, READ-ONLY REVIEW & CONTINUITY", "mono", 10, 32, 188, C["peri"], tracking=1.5))
-    gx, gy = 32, 202
-    gates = [
-        ("project-start", "4-file Quick Start"),
-        ("build-feature", "Trivial · Small · Large"),
-        ("brain-reviewer", "read-only 2-stage"),
-        ("savepoint", "5-client handoff"),
+    stages = [
+        {
+            "num": "01",
+            "tag": "STORE",
+            "title": "Portable Vault",
+            "focal": True,
+            "color": C["accent"],
+            "bg": C["accent_bg"],
+            "bd": C["accent"],
+            "lines": [
+                "brain.toml + machines.toml",
+                "compiled & wisdom/ notes",
+                "0 scripts inside vault",
+            ],
+        },
+        {
+            "num": "02",
+            "tag": "CLI · MCP",
+            "title": "Search & Retrieval",
+            "focal": False,
+            "color": C["slate"],
+            "bg": C["card"],
+            "bd": C["slate"],
+            "lines": [
+                "Zero-flag brain CLI",
+                "Code & Turkish SQLite FTS5",
+                "5 read-only stdio MCP tools",
+            ],
+        },
+        {
+            "num": "03",
+            "tag": "GIT DAG",
+            "title": "Source Verification",
+            "focal": False,
+            "color": C["blue"],
+            "bg": C["card"],
+            "bd": C["blue"],
+            "lines": [
+                "O(Repos) commit & diff check",
+                "Flags review_needed paths",
+                "Cross-repo & git worktrees",
+            ],
+        },
+        {
+            "num": "04",
+            "tag": "DELIVERY",
+            "title": "Continuity & Review",
+            "focal": False,
+            "color": C["green"],
+            "bg": C["card"],
+            "bd": C["green"],
+            "lines": [
+                "Adaptive /build-feature",
+                "Read-only brain-reviewer",
+                "5-client /savepoint handoff",
+            ],
+        },
     ]
-    bw, bh = 186, 54
-    gap = 42
-    for k, (title, sub) in enumerate(gates):
-        b.append(f'<rect x="{gx}" y="{gy}" width="{bw}" height="{bh}" rx="10" fill="{C["panel"]}" stroke="{C["peri"]}" stroke-opacity=".55"/>')
-        b.append(T(title, "monob", 12.2, gx + bw / 2, gy + 23, C["text"], anchor="middle", tracking=0.4))
-        b.append(T(sub, "mono", 9.6, gx + bw / 2, gy + 41, C["muted"], anchor="middle", tracking=0.2))
-        gx += bw
-        if k < len(gates) - 1:
-            gcx = gx + gap / 2
-            b.append(f'<line x1="{gx}" y1="{gy + bh / 2}" x2="{gx + gap}" y2="{gy + bh / 2}" stroke="{C["muted"]}" stroke-width="1.5"/>')
-            b.append(f'<rect x="{gcx - 5.5}" y="{gy + bh / 2 - 5.5}" width="11" height="11" transform="rotate(45 {gcx} {gy + bh / 2})" fill="{C["coral"]}"/>')
-            gx += gap
-    b.append(T("human", "mono", 10, gx + 14, gy + 23, C["coral"], tracking=0.3))
-    b.append(T("gates", "mono", 10, gx + 14, gy + 39, C["coral"], tracking=0.3))
-    if gx + 14 + W("human", "mono", 10, 0.3) > w - 20:
-        raise AssertionError(f"pipeline row 2 overflows width: {gx}")
 
-    b.append(f'<line x1="32" y1="292" x2="{w - 32}" y2="292" stroke="{C["line"]}"/>')
-    b.append(T("Portable v2 vault (brain.toml + local machines.toml)  ·  --plan-hash previews & rollback  ·  brain doctor", "mono", 10.6, 32, 320, C["muted"], tracking=0.25))
-    return doc(w, h, "How Uzime Brain v0.2 works: source-backed memory, adaptive delivery, read-only review, and cross-client continuity", "".join(b))
+    cw, ch = 216, 146
+    gap = 28
+    sx, sy = 26, 56
+    for idx, st in enumerate(stages):
+        x = sx + idx * (cw + gap)
+        sw = "1.4" if st["focal"] else "1.1"
+        b.append(f'<rect x="{x}" y="{sy}" width="{cw}" height="{ch}" rx="8" fill="{st["bg"]}" stroke="{st["bd"]}" stroke-width="{sw}"/>')
+        tb, _ = tag_box(st["tag"], x + 14, sy + 13, color=st["color"], border=st["bd"], fill=C["card"])
+        b.append(tb)
+        b.append(T(st["num"], "monob", 10.5, x + cw - 14, sy + 24.5, st["color"], anchor="end"))
+        b.append(T(st["title"], "semi", 15.0, x + 14, sy + 56, st["color"] if st["focal"] else C["ink"]))
+        b.append(f'<line x1="{x + 14}" y1="{sy + 68}" x2="{x + cw - 14}" y2="{sy + 68}" stroke="{C["border"]}"/>')
+        for l_idx, line in enumerate(st["lines"]):
+            b.append(T(line, "mono", 10.1, x + 14, sy + 88 + l_idx * 20, C["muted"]))
+        if idx < len(stages) - 1:
+            b.append(arrow_h(x + cw + 4, x + cw + gap - 4, sy + ch / 2, color=C["accent"] if idx < 2 else C["blue"]))
+
+    # Bottom cross-cutting approval gate bar
+    bx, by, bw, bh = 26, 220, 948, 46
+    b.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="7" fill="{C["card"]}" stroke="{C["border"]}"/>')
+    b.append(
+        f'<g transform="translate({bx + 16}, {by + 13})" fill="none" stroke="{C["green"]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+        f'<path d="M10 2L3 5v5c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V5l-7-3z"/><path d="M7.5 10.5l2 2 3.5-4"/></g>'
+    )
+    lbl = "HUMAN APPROVAL BOUNDARY"
+    b.append(T(lbl, "monob", 10.0, bx + 44, by + 27, C["ink"], tracking=0.9))
+    lw = W(lbl, "monob", 10.0, 0.9)
+    b.append(T("draft preview before every write  ·  --plan-hash client installer  ·  brain doctor  ·  one-command rollback", "mono", 10.4, bx + 44 + lw + 18, by + 27, C["muted"]))
+    return doc(w, h, "How Uzime Brain works: Portable Vault, Search and MCP, Git Source Verification, and Gated Delivery", "".join(b))
+
+
+def build_walkthrough():
+    w, h = 1000, 72
+    b = [
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{C["card"]}" stroke="{C["border"]}"/>',
+        f'<path d="M4 10v{h - 20}" stroke="{C["accent"]}" stroke-width="3.5" stroke-linecap="round"/>',
+        f'<circle cx="42" cy="{h / 2}" r="18" fill="{C["accent"]}"/>',
+        f'<polygon points="38,{h / 2 - 7} 38,{h / 2 + 7} 50,{h / 2}" fill="#ffffff"/>',
+        T("Live Setup Walkthrough: Connecting 5 AI Coding Agents to One Shared Memory", "semi", 14.5, 74, 31, C["ink"]),
+        T("08:38 on YouTube · in Turkish, with sound · live setup for Claude Code, Codex, Cursor, OpenCode & Pi", "mono", 10.2, 74, 51, C["muted"]),
+    ]
+    btn_label = "Watch on YouTube  →"
+    btn_w = W(btn_label, "monob", 10.5, 0.3) + 28
+    btn_svg, _ = pill(
+        btn_label, w - 22 - btn_w, (h - 32) / 2,
+        face="monob", size=10.5, color=C["accent"], fill=C["accent_bg"], border=C["accent_border"], pad=14, h=32, tracking=0.3,
+    )
+    b.append(btn_svg)
+    return doc(w, h, "Watch on YouTube: Connecting 5 AI Coding Agents to One Shared Memory from Scratch (08:38, in Turkish)", "".join(b))
 
 
 def build_footer():
-    w, h = 1000, 84
-    b = [backdrop(w, h, "f")]
-    b.append(f'<circle cx="34" cy="45" r="3.5" fill="{C["coral"]}"/>')
-    b.append(T("Maintained by Abdüllatif Cengiz, Bilal Abiç & contributors", "mono", 12, 48, 49, C["soft"], tracking=0.3))
-    b.append(T("Uzime Studio  ·  Open Source  ·  MIT", "mono", 12, w - 32, 49, C["muted"], anchor="end", tracking=0.3))
-    return doc(w, h, "Maintained by Abdüllatif Cengiz, Bilal Abiç, and contributors · Uzime Studio · Open Source · MIT", "".join(b))
+    w, h = 1000, 56
+    b = [
+        f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="{C["paper"]}" stroke="{C["border"]}"/>',
+        f'<rect x="24" y="24" width="8" height="8" transform="rotate(45 28 28)" fill="{C["accent"]}"/>',
+        T("Built by Abdüllatif Cengiz, Bilal Abiç & contributors", "mono", 11.2, 44, 32, C["ink"], tracking=0.2),
+        T("Uzime Studio  ·  MIT License  ·  Vault & Scaffolds 100% User-Owned", "mono", 10.8, w - 24, 32, C["muted"], anchor="end", tracking=0.2),
+    ]
+    return doc(w, h, "Built by Abdüllatif Cengiz, Bilal Abiç, and contributors · Uzime Studio · MIT License", "".join(b))
 
 
 def main():
     ASSETS.mkdir(parents=True, exist_ok=True)
-    out = {"header.svg": build_header(), "pipeline.svg": build_pipeline(), "footer.svg": build_footer()}
+    out = {
+        "header.svg": build_header(),
+        "pipeline.svg": build_pipeline(),
+        "walkthrough.svg": build_walkthrough(),
+        "footer.svg": build_footer(),
+    }
     for i, p in enumerate(PROJECTS, 1):
-        out[f"project-{i:02d}.svg"] = build_project(i, p)
+        out[f"project-{i:02d}.svg"] = build_project(p)
     for name, svg in out.items():
         (ASSETS / name).write_text(svg, encoding="utf-8", newline="\n")
         print(f"{name}: {len(svg) // 1024} KB")
