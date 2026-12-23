@@ -1,22 +1,34 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/header.svg" width="100%" alt="Uzime Studio: local-first developer memory, continuity, and read-only review for AI coding agents.">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/header-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/header-light.svg">
+    <img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/header-light.svg" width="100%" alt="Uzime Studio: developer memory that verifies itself against live Git.">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/UzimeStudio/uzime-brain"><img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/project-01.svg" width="49%" alt="Uzime Brain (v0.2.0 Release): verifiable Markdown project memory, cross-client savepoints, and 2-stage read-only code review across 5 AI coding agents."></a>
-  <a href="https://github.com/UzimeStudio/tubitak-2209a-kit"><img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/project-02.svg" width="49%" alt="TÜBİTAK 2209-A Kit: structured Claude Code and Codex working kit in Turkish for TÜBİTAK 2209-A grant proposals and final reports."></a>
+  <a href="https://github.com/UzimeStudio/uzime-brain"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/project-01-dark.svg"><img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/project-01-light.svg" width="49%" alt="Uzime Brain (Release 0.2.0): source-backed Markdown project memory, cross-client savepoints, and two-stage read-only review across five AI coding agents."></picture></a>
+  <a href="https://github.com/UzimeStudio/tubitak-2209a-kit"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/project-02-dark.svg"><img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/project-02-light.svg" width="49%" alt="TÜBİTAK 2209-A Kit: structured Claude Code and Codex working kit in Turkish for TÜBİTAK 2209-A research grant proposals and final reports."></picture></a>
 </p>
 
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=qq-YVzf2JTA"><img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/walkthrough.svg" width="100%" alt="Watch on YouTube: Connecting 5 AI coding agents to one shared memory from scratch (08:38, in Turkish, with sound)."></a>
+  <a href="https://www.youtube.com/watch?v=qq-YVzf2JTA"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/walkthrough-dark.svg"><img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/walkthrough-light.svg" width="100%" alt="Watch on YouTube: Connecting five AI coding agents to one shared memory from scratch (08:38, in Turkish, with sound)."></picture></a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/pipeline.svg" width="100%" alt="How Uzime Brain works: Portable Vault, Search and MCP, Git Source Verification, and Gated Delivery.">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/pipeline-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/pipeline-light.svg">
+    <img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/pipeline-light.svg" width="100%" alt="How Uzime Brain works: end-to-end local verification and delivery topology.">
+  </picture>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/footer.svg" width="100%" alt="Built by Abdüllatif Cengiz, Bilal Abiç, and contributors · Uzime Studio · MIT License.">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/footer-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/footer-light.svg">
+    <img src="https://raw.githubusercontent.com/UzimeStudio/.github/main/profile/assets/footer-light.svg" width="100%" alt="Built by Abdüllatif Cengiz, Bilal Abiç, and contributors · Uzime Studio · MIT License.">
+  </picture>
 </p>
 
 <p align="center">
